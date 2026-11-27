@@ -21,6 +21,13 @@ T&S POS is a white-label point-of-sale system. **T&S POS** is the product name. 
 
 ---
 
+Demo logins (password for all: Admin@123)
+  super_admin  superadmin@pos.demo    Alex Morgan
+  admin        admin@pos.demo         Jordan Lee
+  manager      manager@pos.demo       Sam Rivera
+  cashier      cashier@pos.demo       Taylor Kim
+
+  
 ## Contents
 - [Features](#features)
 - [Roles and permissions](#roles-and-permissions)
