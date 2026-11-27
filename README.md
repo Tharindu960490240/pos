@@ -1,138 +1,146 @@
-# T&S POS
+<p align="center">
+  <img src="frontend/public/brand/tns-pos-stacked.png" alt="T&S POS" width="320">
+</p>
 
-<img src="frontend/public/brand/tns-pos-logo.svg" alt="T&S POS" height="64">
+<h3 align="center">Point of sale for any shop, anywhere</h3>
 
-**T&S POS** is a point-of-sale system any shop, anywhere, can use under its own name.
+<p align="center">
+  Grocery · food stall · café · bakery · pharmacy · hardware · fashion · electronics · salon · anything else
+</p>
 
-## Branding: T&S POS and each client
-| | Where it shows |
+---
+
+T&S POS is a white-label point-of-sale system. **T&S POS** is the product name. Each client shop sets its **own** name, logo, colours, address and tax details, and these appear on its screens, receipts and emails.
+
+| | |
 |---|---|
-| **T&S POS** (the product, permanent) | Browser tab icon and title, installed-app icon, "Powered by T&S POS" on the sign-in page, at the bottom of the side menu, as a small line on receipts and the online receipt page, and in email footers ("Sent with T&S POS") |
-| **The client's own brand** (set by the client's owner in *Company & branding*) | Their logo, name, tagline and colours across the app; logo, name, address, phone, tax ID, header and footer on **receipts**; logo, colours, name and address in **emails**, which are sent as the shop's name; the shop name at the start of every **SMS** |
+| **Frontend** | React 19 · Material UI 9 · MUI X Data Grid & Charts · Vite |
+| **Backend** | Node.js 20+ · Express 5 · JWT authentication |
+| **Database** | PostgreSQL 14+ (Neon recommended on Vercel) |
+| **Hosting** | Two separate Vercel projects: `backend/` and `frontend/` |
 
-The logo files are in `frontend/public/brand/` (SVG plus PNGs at 512, 192 and 180 px, and favicons). Their names and paths are set in `frontend/src/const/product.js`.
+---
 
-| Part | Stack | Folder |
-|---|---|---|
-| Frontend | React 19, Material UI 9, MUI X Data Grid & Charts, Vite | `frontend/` |
-| Backend | Node.js 20+, Express 5, JWT auth | `backend/` |
-| Database | PostgreSQL 14+ | `backend/db/schema.sql` |
-
-Each folder is a separate Vercel project.
+## Contents
+- [Features](#features)
+- [Roles and permissions](#roles-and-permissions)
+- [Project structure](#project-structure)
+- [Run locally](#run-locally)
+- [Deploy to Vercel](#deploy-to-vercel)
+- [Environment variables](#environment-variables)
+- [Email setup (Gmail)](#email-setup-gmail)
+- [SMS (currently frozen)](#sms-currently-frozen)
+- [Database scripts](#database-scripts)
+- [Demo data and logins](#demo-data-and-logins)
+- [Branding: T&S POS vs. the client](#branding-ts-pos-vs-the-client)
+- [API overview](#api-overview)
+- [Troubleshooting](#troubleshooting)
 
 ---
 
 ## Features
 
-### Works for any kind of shop
-**Company & branding → Shop type** sets everything up in one click for a grocery or supermarket, a food stall or takeaway, a café or restaurant, a bakery, a pharmacy, a hardware store, a clothing shop, a phone shop, a salon, or anything else. It also adds starter categories if you want them.
+### Point of sale (till)
+- Product grid with category filters (Material UI icons) and search
+- **Barcode scanning** with USB or Bluetooth scanners (they type the code and press Enter), or with the **device camera** on phones, tablets and laptops (EAN-13/8, UPC, Code 128/39, QR, ITF)
+- **Items sold by weight or measure** (kg, L, m) entered on a number keypad
+- Discounts per order (percent or amount), and parking and resuming sales
+- Customer lookup and quick-add, with loyalty points (1 point per currency unit)
+- Payment by cash (quick-cash buttons and change), card, mobile wallet, bank transfer or other
+- **Food stalls and cafés:** daily order numbers, takeaway / dine-in (table) / delivery, and **kitchen tickets** without prices
+- Keyboard shortcuts: **F2** search, **F4** pay
 
-| Need | How it works |
-|---|---|
-| Fruit & veg, deli, bulk goods, timber or cable | Turn on **Sold by weight / measure** on a product. The till then asks for the kg, L or m on a keypad, and stock is kept to 3 decimals. |
-| Food stall, café or restaurant | **Order numbers** restart at 1 every day. Each order is **takeaway, dine-in (table number) or delivery**, and a **kitchen ticket** without prices can be printed. |
-| Services, or made-to-order food | Stock tracking can be turned off per product. Shop types that don't need it have it off by default. |
+### Receipts
+- **Print** on 80 mm or 58 mm thermal paper or A4, with auto-print after each sale as an option. Works with any printer the browser can use.
+- **Email** a branded receipt
+- **Online receipt** link (`/r/<code>`) that the customer can open, print or save as a PDF
+- Invoice barcode on every receipt: scan it on the Sales page to find the sale for a return
 
-### Roles
-| Role | Can do |
-|---|---|
-| **Owner (super admin)** | Everything, including company branding, shop type, receipts and email/SMS settings |
-| **Admin** | Full access to run the shop: staff, products, stock, customers, all sales, refunds and reports |
-| **Manager** (optional) | Products, stock, labels, customers, refunds and reports. Cannot manage staff. |
-| **Cashier** | **Sales only**: the till, their own sales (reprint, email or SMS the receipt), their profile and password |
+### Management
+- **Dashboard** (home): cards grouped like the menu, plus a "today so far" summary for managers
+- **Reports:** revenue trend, sales by category, busiest hours, top products, payment mix, staff performance, low stock
+- **Products:** prices, cost and margin, tax rates, barcodes (scan or generate), stock receive/remove/count with history, archiving, CSV export
+- **Barcode labels:** A4 sheet (24 per page) or 50×30 mm label roll
+- **Categories**, **Customers** (history and points) and **Sales** (filters, reprint, refund, CSV export)
 
-The API enforces these rules too, not just the menus.
+### Staff and security
+- Four roles (see the next section), enforced in the **API**, not just hidden in the menus
+- **Invite staff by email** (they set their own password) or set a password for them
+- **Password reset:** "Forgot password?" on the sign-in page, and admins can send a reset link with one click
+- **Password strength checker** (ported from the AFC portal); the same rules are enforced by the API
+- "Your password was changed" email after every change
 
-### Staff accounts, invites and password resets
-- **Add staff:** either **email an invite** (a branded welcome email with a link to set their own password, valid 72 h) or set a password yourself. The staff list shows "Invite pending" until they activate.
-- **Reset a password:** admins can **email a reset link** (one click on the staff list), type a new password, or resend an invite.
-- **Forgot password?** on the sign-in page emails a reset link that works once and expires in 60 minutes. The page doesn't reveal which emails have accounts.
-- Every password change sends a "your password was changed" email. The same strength rules apply everywhere: the PasswordStrength checker on screen, and the API.
-- **Email templates** (`backend/src/services/emailTemplates.js`): welcome/invite, password reset, password changed, receipt and test. They use the shop's logo, colours, address and footer, and are built with tables and inline styles so they display correctly in Gmail, Outlook, Apple Mail and on phones.
+### Works anywhere
+- **Shop types** set up the right features in one click: Grocery, Food stall, Café, Bakery, Retail, Pharmacy, Hardware, Fashion, Electronics, Salon/services, Other
+- About 60 **country presets** (currency, number and date format, time zone, tax label)
+- Any ISO currency, any IANA time zone, prices **with or without tax** included, and multiple tax rates
+- Money rounding follows the currency (e.g. no decimals for JPY, 3 for KWD)
+- Reports and date filters use the **shop's** time zone
 
-### Barcodes
-- **USB or Bluetooth scanners** work at the till straight away: they type the code and press Enter in the search box.
-- **Camera scanning** works on phones, tablets and laptops (EAN-13/8, UPC, Code 128/39, QR, ITF). It uses the browser's built-in BarcodeDetector where available and falls back to ZXing (iPhone Safari, Firefox). It beeps, vibrates, keeps scanning, and lets you switch cameras.
-- **Products:** scan a pack to fill in its barcode, or press **Generate** to create an in-store EAN-13 starting with "2", which never clashes with manufacturer codes.
-- **Print barcode labels:** on an A4 sheet (24 per page) or a 50×30 mm label roll, with name and price, choosing how many copies of each.
-- **Receipts** carry the invoice number as a barcode. Scan it on the Sales page to find the sale for a return.
+### Interface
+- **Dark mode by default**, with a light mode toggle remembered per user
+- Navigation in the AFC portal style: top header, collapsible grouped side menu, drawer on phones
+- AFC **snackbar** (toasts) and **loading spinner**, coloured with the client's brand
+- Material UI icons throughout, no emoji
+- Installable as an app on tablets and phones (web app manifest)
 
-### Receipts: print, email, SMS
-- **Print:** choose **80 mm or 58 mm thermal** or **A4** paper, auto-print after every sale, and logo/barcode on or off. It prints through the browser, so any USB, network or Bluetooth printer works. For silent printing, run Chrome with `--kiosk-printing`.
-- **Email:** a branded receipt with every line item and a "View or print receipt" button.
-- **SMS:** a short text with the total and a link.
-- **Online receipt** `/r/<code>`: a public page the customer can open, print or save as a PDF. The code is long and random, so receipts can't be guessed.
-- Email and SMS can also be sent later from **Sales**. Everything sent is logged under **Company & branding → Email & SMS**, with a preview of each message.
+---
 
-### Email and SMS setup (backend environment variables)
-| | Variables |
-|---|---|
-| Email (any SMTP: Gmail/Workspace app password, Microsoft 365, SendGrid, Brevo, Mailgun, Amazon SES…) | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` |
-| Links in emails | `APP_URL` = your frontend URL, e.g. `https://my-pos.vercel.app` |
-| SMS via Twilio | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` |
-| SMS via any other gateway (Notify.lk, Dialog, MSG91, Africa's Talking, ClickSend…) | `SMS_WEBHOOK_URL` (we POST `{ to, message, from }`), optional `SMS_WEBHOOK_TOKEN`, `SMS_FROM` |
+## Roles and permissions
 
-Until these are set, nothing is sent. Messages are saved as **previews**, so you can try every flow in the demo. Use **Send test** on the Email & SMS tab to check the connection.
+| What they can do | Owner (super admin) | Admin | Manager | Cashier |
+|---|:-:|:-:|:-:|:-:|
+| Use the till, print and email receipts | ✓ | ✓ | ✓ | ✓ |
+| See sales | All | All | All | **Own only** |
+| Refund a sale | ✓ | ✓ | ✓ | ✗ |
+| Add and edit products, stock, labels, categories | ✓ | ✓ | ✓ | ✗ |
+| Delete products and categories | ✓ | ✓ | ✗ | ✗ |
+| Customers page (view, edit, delete) | ✓ | ✓ | ✓ | ✗ |
+| Reports and CSV exports | ✓ | ✓ | ✓ | ✗ |
+| Add staff, send reset links, disable staff | Anyone | Managers and cashiers | ✗ | ✗ |
+| Company & branding, shop type, taxes, receipts, email settings | ✓ | ✗ | ✗ | ✗ |
+| My profile, change password, theme | ✓ | ✓ | ✓ | ✓ |
 
-### More
+Safety rules:
+- Nobody can disable themselves or change their own role.
+- At least one Owner must always remain active.
+- Staff with sales are **disabled** instead of deleted, and sold products are **archived** instead of deleted.
 
-- **Point of sale:** product grid with category filters, search, and barcode scanning (scan + Enter). You can apply per-order discounts (percent or amount), pick or quick-add a customer, park and resume sales, and take payment by cash (with quick-cash buttons and change), card, mobile wallet, bank or other. After payment you get a printable 80 mm receipt. Keyboard shortcuts: **F2** search, **F4** pay. Works on phones and tablets too.
-- **Reports:** today vs yesterday, period revenue and growth, average order value, a revenue trend chart, sales by category, busiest hours, top products, payment mix, staff performance, recent sales and low stock.
-- **Products:** server-side paged grid with search and filters, margin, multiple tax rates, stock tracking, stock receive/remove/count with a movement history, archiving, and CSV export.
-- **Categories:** each with an icon and colour.
-- **Customers:** lifetime spend, visit count, loyalty points (1 per currency unit), purchase history and CSV export.
-- **Sales:** filter by date (in the shop's time zone), status or payment method. View or reprint receipts, process refunds (which restock the items), and export CSV.
-- **Staff and roles:** Super Admin › Admin › Manager › Cashier. Cashiers only see their own sales. A user can only manage roles below their own.
-- **Company & branding (Super Admin only):**
-  - **Brand:** logo upload (auto-resized and stored in the database), company name, tagline, primary and accent colours, quick palettes and default light/dark theme. The logo and colours update everywhere live: login page, sidebar, browser tab icon, receipts.
-  - **Business details:** legal name, address, contact details, and a tax ID with its own label (ABN, VAT No, GSTIN, EIN…).
-  - **Region & currency:** about 60 country presets that fill in currency, locale, time zone and tax label in one click. You can also pick any ISO currency and any IANA time zone. There is a tax-inclusive (VAT/GST) or tax-exclusive (US sales tax) switch, and money rounding follows the currency (for example 0 decimals for JPY, 3 for KWD).
-  - **Taxes:** any number of tax rates, with one set as the default.
-  - **Receipts:** header, footer, invoice prefix, and whether to show the logo, with a live preview.
-- **Dark mode by default.** The sun/moon button in the top bar switches to light mode, and each user's choice is remembered. The owner can change the default for everyone under Company & branding → Branding.
-- **Material UI icons only, no emoji.** Category icons are stored as Material icon names (e.g. `LocalDrink`, `BakeryDining`) and chosen from a picker. The list is in `frontend/src/const/categoryIcons.jsx`, and running the migration converts any older emoji icons.
+---
 
-### Shared UI from the AFC portal
-These are ported from the AFC agent management project (`afc_frontend`), with the same look and behaviour. The AFC navy and red are replaced by the shop's own primary and accent colours, so everything still follows the branding set by the super admin.
+## Project structure
 
-| Piece | File | Used for |
-|---|---|---|
-| **CustomSnackbar** (toast with icon, title, close button and shrinking timer bar) | `frontend/src/components/ui/CustomSnackbar.jsx` | Every success, error and warning message. Call `const { enqueueSnackbar } = useSnackbar()`; messages queue one at a time. |
-| **LoadingSpinner** (blurred modal with a spinning gradient ring around the shop logo and "Loading…" dots) | `frontend/src/components/ui/LoadingSpinner.jsx` | Signing in and out, taking payment, refunds, saving settings and staff, and page loading. Call `const loading = useLoading(); await loading.run(promise, 'Saving')`. `<InlineSpinner />` is the non-blocking version. |
-| **PasswordStrength** (five-step bar and checklist) | `frontend/src/components/ui/PasswordStrength.jsx` | Change password, plus the new and reset password fields on Staff & roles. The API enforces the same rule (`backend/src/utils/password.js`): 8–72 characters with upper and lower case letters, a number and one of `@ $ ! % * ? &`. |
-| **Navigation** | `frontend/src/const/navigation.js`, `components/TopHeader.jsx`, `components/SideNav.jsx`, `pages/Home.jsx` | The full-width top header has the logo, the theme toggle and a profile menu ("Welcome, name", My profile, Change password, Sign out). The sticky side menu has collapsible group headings and a Collapse button that shrinks it to icons; both choices are remembered. On phones the menu becomes a drawer. The Dashboard is a home page of cards grouped like the menu. To add a page, add one line to `navigation.js` and its route in `App.jsx`. |
-
-The colours these use are CSS variables with the same names as in the AFC portal (`--brand-navy`, `--side-nav-bg` and so on). `frontend/src/styles/BrandVariables.jsx` sets them from the current theme.
-
-## Demo data
-
-`npm run db:seed` creates a complete demo store called **Nova Mart**:
-- 115 products in 12 categories, with barcodes, costs, a mix of tax rates and realistic stock (some low or out)
-- 90 customers
-- 7 staff
-- about 3,700 sales (about 11,500 line items) over 120 days, with lunch and evening peaks, busier weekends, growth over time, discounts, refunds and mixed payment methods
-
-All accounts use the password **`Admin@123`**:
-
-| Role | Email |
-|---|---|
-| Super Admin | superadmin@pos.demo |
-| Admin | admin@pos.demo |
-| Manager | manager@pos.demo |
-| Cashier | cashier@pos.demo (also priya@, marco@, chloe@) |
-
-You can seed for a different country, with prices scaled to the local currency:
-
-```bash
-SEED_COUNTRY=GB npm run db:seed -- --force   # AU NZ US CA GB DE FR IN LK AE SG JP ZA BR MX
-SEED_TYPE=food  npm run db:seed -- --force   # "Spice Street Kitchen" food stall demo instead of the grocery store
 ```
-
-The grocery demo includes weighed items (bananas, apples, tomatoes, sliced ham and olives by the kg). The food demo has 36 menu items with order numbers, dine-in/takeaway/delivery and kitchen tickets.
+tns-pos/
+├── backend/                     → Vercel project #1 (API)
+│   ├── api/index.js             Vercel serverless entry
+│   ├── src/
+│   │   ├── app.js               Express app (routes, CORS, errors)
+│   │   ├── db.js                PostgreSQL pool (serverless-friendly)
+│   │   ├── routes/              auth, settings, products, catalog, customers, sales, users, reports, public
+│   │   ├── services/            messaging (email/SMS), emailTemplates, accounts (invites/resets)
+│   │   └── utils/               money, password rules, phone numbers, http helpers
+│   ├── db/schema.sql            Full schema (safe to re-run)
+│   ├── scripts/                 migrate, seed, create-owner, shift-dates
+│   ├── vercel.json
+│   └── .env.example
+└── frontend/                    → Vercel project #2 (web app)
+    ├── public/brand/            T&S POS logo set (SVG + PNG)
+    ├── src/
+    │   ├── pages/               Home, POS, Sales, Products, Categories, Customers, Reports, Users, Settings, Account, Public pages
+    │   ├── components/          Layout, TopHeader, SideNav, Receipt, BarcodeScanner, LabelPrinter, ui/ (snackbar, spinner, password)
+    │   ├── const/               navigation, product (brand + feature switches), shopTypes, categoryIcons
+    │   ├── context/             Auth and Settings (theme, formatting)
+    │   └── styles/              AFC-style CSS + brand variables
+    ├── vercel.json
+    └── .env.example
+```
 
 ---
 
 ## Run locally
+
+Requirements: **Node.js 20+** and **PostgreSQL 14+**.
 
 ```bash
 # 1. Database
@@ -140,84 +148,260 @@ createdb pos
 
 # 2. Backend
 cd backend
-cp .env.example .env          # set DATABASE_URL and JWT_SECRET
+cp .env.example .env            # set DATABASE_URL and JWT_SECRET
 npm install
-npm run db:setup              # create tables + demo data
-npm run dev                   # http://localhost:4000
+npm run db:setup                # tables + demo data
+npm run dev                     # http://localhost:4000
 
 # 3. Frontend (new terminal)
 cd frontend
-cp .env.example .env          # VITE_API_URL=http://localhost:4000
+cp .env.example .env            # VITE_API_URL=http://localhost:4000
 npm install
-npm run dev                   # http://localhost:5173
+npm run dev                     # http://localhost:5173
 ```
 
-## Deploy to Vercel (two projects)
+---
 
-### 1. Create a Postgres database
-Any hosted Postgres works, for example Neon (via the Vercel Marketplace), Supabase or AWS RDS. Copy the **pooled** connection string; it should end with `?sslmode=require`.
+## Deploy to Vercel
 
-Create the tables and demo data from your computer:
+You'll create **three things**: a Neon database, a backend project and a frontend project. Both projects come from this one GitHub repository.
+
+### 1. Push to GitHub
 ```bash
-cd backend
-DATABASE_URL="postgres://…?sslmode=require" npm run db:setup
+git init && git add . && git commit -m "T&S POS"
+git branch -M main
+git remote add origin https://github.com/<you>/tns-pos.git
+git push -u origin main
 ```
+`.env` files and `node_modules` are excluded by `.gitignore`.
 
 ### 2. Backend project
-1. Push the repo to GitHub. In Vercel, choose **Add New → Project**, select the repo and set **Root Directory = `backend`**. Leave the Framework preset as **Other**.
-2. Add these environment variables:
-   - `DATABASE_URL`: your pooled connection string
-   - `JWT_SECRET`: a long random string (`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`)
-   - `CORS_ORIGIN`: your frontend URL, e.g. `https://my-pos.vercel.app` (add this after step 3; `*` works in the meantime)
-   - `APP_URL`: the same frontend URL, used for links in emails
-   - Optional: the email and SMS variables above
-3. Deploy, then open `https://<backend>.vercel.app/api/health`. It should return `{"status":"ok","db":"connected"}`.
+1. In Vercel, choose **Add New → Project** and import the repo.
+2. Set **Root Directory** to `backend` and **Framework Preset** to **Other**. Leave the build settings empty.
+3. Deploy. Name it e.g. `tns-pos-api`.
 
-### 3. Frontend project
-1. Create another Vercel project from the same repo with **Root Directory = `frontend`**. Vite is detected automatically.
-2. Add the environment variables:
-   - `VITE_API_URL` = `https://<backend>.vercel.app`
-   - `VITE_SHOW_DEMO_LOGINS` = `false` for a real shop (this hides the demo login buttons)
-3. Deploy. Then set `CORS_ORIGIN` on the backend to this URL and redeploy the backend.
+### 3. Database (Neon)
+1. In the backend project, open **Storage / Marketplace → Neon → Install**, choose a region near your shops, and connect it.
+2. This adds `DATABASE_URL` (pooled, used by the app) and `DATABASE_URL_UNPOOLED` (for the setup commands).
 
-### Going live for a real shop
-1. Sign in as `superadmin@pos.demo` and go to **Company & Branding**. Upload the logo, set the name and colours, pick the country, and check the tax rates and receipt text.
-2. Go to **Staff & Roles**. Create the real staff accounts and a new super admin, then disable or remove the demo accounts. Change your own password from the avatar menu.
-3. Replace the demo catalogue. You can delete products in the UI, or start clean by running `db:migrate` only (no seed) against a fresh database. In that case, create the first super admin with:
-   ```sql
-   INSERT INTO users (name, email, password_hash, role)
-   VALUES ('Owner', 'owner@myshop.com', '<bcrypt hash>', 'super_admin');
+### 4. Backend environment variables
+Add the variables listed under [Backend](#backend-project) (at least `JWT_SECRET`, `DATABASE_SSL=true`, `CORS_ORIGIN`, `APP_URL`), then **Redeploy**.
+
+### 5. Create the tables (from your computer)
+```bash
+cd backend
+npm install
+export DATABASE_URL="<DATABASE_URL_UNPOOLED from Vercel>"     # PowerShell: $env:DATABASE_URL="..."
+
+# Demo store:
+npm run db:setup                         # or: SEED_TYPE=food npm run db:setup
+
+# Real shop (no demo data):
+npm run db:migrate
+OWNER_NAME="Shop Owner" OWNER_EMAIL=owner@shop.com OWNER_PASSWORD='Strong@Pass1' npm run create-owner
+```
+To check it worked, open `https://<backend>.vercel.app/api/health`. It should say `"db":"connected"`.
+
+### 6. Frontend project
+1. Choose **Add New → Project** and import the **same repo** again.
+2. Set **Root Directory** to `frontend` (Vite is detected automatically).
+3. Add `VITE_API_URL` = `https://<backend>.vercel.app` (no trailing `/`) and `VITE_SHOW_DEMO_LOGINS=false` for real shops.
+4. Deploy.
+
+### 7. Connect the two
+In the **backend** project, set `CORS_ORIGIN` and `APP_URL` to the frontend address (e.g. `https://tns-pos.vercel.app`), then **Redeploy**.
+
+### Custom domains (optional)
+For example, `pos.yourshop.com` for the frontend and `api.yourshop.com` for the backend (**Settings → Domains**). Update `VITE_API_URL`, `CORS_ORIGIN` and `APP_URL` to match and redeploy both.
+
+### Updates
+Every `git push` redeploys both projects. If an update changes the database, run `npm run db:migrate` again; it's safe to repeat.
+
+> **One shop = one backend + one frontend + one database.** Each client's data stays completely separate. Use a different `JWT_SECRET` for every shop.
+
+---
+
+## Environment variables
+
+After adding or changing a variable, **redeploy** that project. In Vercel, turn on **Sensitive** for every secret.
+
+### Backend project
+
+**Secrets** (Sensitive: on)
+
+| Variable | Needed? | Notes |
+|---|---|---|
+| `DATABASE_URL` | Required | Added automatically by Neon (pooled connection) |
+| `JWT_SECRET` | Required | Long random string: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `SMTP_USER` | For email | Mail account login |
+| `SMTP_PASS` | For email | Mail password (Gmail: an app password) |
+| `TWILIO_ACCOUNT_SID` | For SMS (frozen) | Starts with `AC…` |
+| `TWILIO_AUTH_TOKEN` | For SMS (frozen) | Never share it |
+| `SMS_WEBHOOK_URL` | For SMS (frozen) | Any other SMS gateway |
+| `SMS_WEBHOOK_TOKEN` | Optional | Sent as `Authorization: Bearer …` |
+
+**Config** (Sensitive: off)
+
+| Variable | Needed? | Example |
+|---|---|---|
+| `DATABASE_SSL` | Required | `true` |
+| `CORS_ORIGIN` | Required | `https://tns-pos.vercel.app` |
+| `APP_URL` | Required | `https://tns-pos.vercel.app` (links in emails) |
+| `JWT_EXPIRES_IN` | Optional | `12h` |
+| `DATABASE_POOL_MAX` | Optional | `3` |
+| `ALLOW_NEGATIVE_STOCK` | Optional | `false` |
+| `API_URL` | Optional | `https://tns-pos-api.vercel.app` (detected automatically) |
+| `SMTP_HOST` | For email | `smtp.gmail.com` |
+| `SMTP_PORT` | For email | `587` |
+| `MAIL_FROM` | For email | `T&S POS <yourshop@gmail.com>` |
+| `TWILIO_FROM` | For SMS (frozen) | `+14722281169` |
+| `SMS_FROM` | Optional | `MyShop` |
+
+### Frontend project
+Config only. **Never put secrets here**: `VITE_` values are built into the website and are public.
+
+| Variable | Needed? | Example |
+|---|---|---|
+| `VITE_API_URL` | Required | `https://tns-pos-api.vercel.app` |
+| `VITE_SHOW_DEMO_LOGINS` | Optional | `false` |
+| `VITE_ENABLE_SMS` | Optional | `false` (SMS frozen; set `true` to turn SMS on) |
+
+### Only used on your computer (not in Vercel)
+`SEED_COUNTRY`, `SEED_TYPE`, `SEED_DAYS`, `OWNER_NAME`, `OWNER_EMAIL`, `OWNER_PASSWORD`, `PORT`
+
+---
+
+## Email setup (Gmail)
+
+1. Turn on **2-Step Verification**: https://myaccount.google.com/security
+2. Create an **app password**: https://myaccount.google.com/apppasswords (name it "T&S POS" and copy the 16 characters)
+3. Add these to the backend in Vercel:
    ```
-   (Generate a hash with `node -e "console.log(require('bcryptjs').hashSync('YourPassword',10))"` inside `backend/`.)
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USER=yourshop@gmail.com          (Sensitive)
+   SMTP_PASS=<16-char app password>      (Sensitive, no spaces)
+   MAIL_FROM=T&S POS <yourshop@gmail.com>
+   ```
+4. Redeploy, then open **Company & branding → Email & SMS → Send test**.
 
-### Useful scripts (backend)
+`MAIL_FROM` must use the same address as `SMTP_USER`. Changing the Google password cancels app passwords; create a new one when that happens.
+
+Other providers work too: Microsoft 365 (`smtp.office365.com`), Brevo (`smtp-relay.brevo.com`), SendGrid (`smtp.sendgrid.net`, user `apikey`), Mailgun, Amazon SES.
+
+Until email is set up, nothing is sent. Every email (invites, resets, receipts) is saved as a **preview** you can open under **Email & SMS**.
+
+---
+
+## SMS (currently frozen)
+
+SMS is switched **off** for now. The SMS buttons are shown greyed out as "Coming soon".
+
+To turn it on later:
+1. Set `VITE_ENABLE_SMS=true` in the **frontend** project and redeploy.
+2. Add an SMS provider to the **backend**:
+   - **Twilio:** `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`
+   - **Any other gateway** (ClickSend, Notify.lk, Text.lk, MSG91…): `SMS_WEBHOOK_URL` (receives `POST { to, message, from }`), plus optional `SMS_WEBHOOK_TOKEN` and `SMS_FROM`
+
+Phone numbers can be typed the local way (`0415 909 858`). They're converted to international format (`+61415909858`) using the shop's country before sending.
+
+Twilio **trial** accounts can only text verified numbers (and new trials may be limited to US numbers). Use a paid account or a local gateway for real customers.
+
+---
+
+## Database scripts
+
+Run these in the `backend` folder with `DATABASE_URL` set:
+
 | Command | What it does |
 |---|---|
 | `npm run db:migrate` | Create or update tables (safe to re-run) |
 | `npm run db:seed` | Add demo data (refuses if sales already exist) |
-| `npm run db:reset` | Wipe everything and reseed |
-| `npm run db:refresh-dates` | Shift demo data forward so "today" has sales again; handy for a hosted demo |
+| `npm run db:setup` | Migrate + seed |
+| `npm run db:reset` | **Wipe everything** and reseed the demo |
+| `npm run db:refresh-dates` | Move demo sales forward so "today" has data |
+| `npm run create-owner` | Create or reset a real shop's owner login (`OWNER_NAME`, `OWNER_EMAIL`, `OWNER_PASSWORD`) |
+
+Seed options:
+```bash
+SEED_COUNTRY=LK npm run db:seed -- --force   # AU NZ US CA GB DE FR IN LK AE SG JP ZA BR MX
+SEED_TYPE=food  npm run db:seed -- --force   # food stall demo instead of grocery
+SEED_DAYS=180   npm run db:seed -- --force   # length of sales history
+```
+
+---
+
+## Demo data and logins
+
+- **Nova Mart** (grocery, default): 117 products in 12 categories (including weighed items), 90 customers, 7 staff and about 3,700 sales over 120 days
+- **Spice Street Kitchen** (`SEED_TYPE=food`): 36 menu items, order numbers, dine-in/takeaway/delivery, kitchen tickets
+
+All demo accounts use the password **`Admin@123`**:
+
+| Role | Email |
+|---|---|
+| Owner (super admin) | `superadmin@pos.demo` |
+| Admin | `admin@pos.demo` |
+| Manager | `manager@pos.demo` |
+| Cashier | `cashier@pos.demo` (also `priya@`, `marco@`, `chloe@`) |
+
+> For a real shop, run `create-owner`, set `VITE_SHOW_DEMO_LOGINS=false`, and don't use the demo accounts.
+
+---
+
+## Branding: T&S POS vs. the client
+
+| | Where it appears |
+|---|---|
+| **T&S POS** (product, permanent) | Browser tab icon and title, app icon, "Powered by T&S POS" on the sign-in page and side menu, a small line at the bottom of receipts and the online receipt, "Sent with T&S POS" in email footers |
+| **Client shop** (set in *Company & branding*) | Logo, name, tagline and colours across the app; logo, name, address, phone, tax ID, header and footer on receipts; logo, colours and address in emails (sent as the shop's name) |
+
+The logo files are in `frontend/public/brand/`. Names and paths are set in `frontend/src/const/product.js`. Brand colours: Navy `#0F1F4B` · Royal `#1D3A8A` · Emerald `#10B981`.
 
 ---
 
 ## API overview
 
-All routes are under `/api`, and all except login, health and public settings need `Authorization: Bearer <token>`.
+Base path `/api`. Everything except login, password reset, public settings, the logo and public receipts needs `Authorization: Bearer <token>`.
 
-| Method & path | Who |
+| Endpoint | Access |
 |---|---|
-| `POST /auth/login`, `GET /auth/me`, `PUT /auth/password` | anyone / signed in |
-| `GET /settings/public` · `GET /settings` · `PUT /settings` | public · signed in · **super admin** |
-| `GET/POST/PUT/DELETE /products`, `GET /products/lookup/:barcode`, `POST /products/:id/stock` | read: all · write: manager+ · delete: admin+ |
-| `GET/POST/PUT/DELETE /categories`, `/tax-rates` | read: all · write: manager+/admin+ |
-| `GET/POST/PUT/DELETE /customers` | all (delete: manager+) |
-| `GET /sales`, `GET /sales/:id`, `POST /sales`, `POST /sales/:id/refund` | all (cashiers see their own) · refund: manager+ |
-| `GET/POST/PUT/DELETE /users` | admin+ |
-| `GET /reports/dashboard?days=30` | manager+ |
+| `POST /auth/login`, `GET/PUT /auth/me`, `PUT /auth/password` | Signed in |
+| `POST /auth/forgot`, `GET /auth/reset/:token`, `POST /auth/reset` | Public |
+| `GET /settings/public`, `GET /settings/logo` | Public |
+| `GET /settings` · `PUT /settings` | Signed in · Owner |
+| `GET /settings/messaging`, `POST /settings/messaging/test` | Admin+ |
+| `/products` (+ `/lookup/:code`, `/:id/stock`, `/:id/barcode`) | Read: all · Write: manager+ · Delete: admin+ |
+| `/categories`, `/tax-rates` | Read: all · Write: manager+ / admin+ |
+| `/customers` | Search/add: all · View/edit/delete: manager+ |
+| `/sales`, `/sales/:id`, `/sales/:id/email`, `/sales/:id/sms` | All (cashiers: own sales only) |
+| `POST /sales/:id/refund` | Manager+ |
+| `/users` (+ `/:id/send-reset`) | Admin+ |
+| `GET /reports/dashboard?days=30` | Manager+ |
+| `GET /public/receipts/:token` | Public (long random token) |
+| `GET /api/health` | Public |
 
-The server always reprices a sale from the database (prices, tax rates, stock) inside a transaction, so a tampered client can't change totals. Invoice numbers come from a Postgres sequence, so several tills can sell at once safely.
+The server **reprices every sale** from the database inside a transaction, so changed prices from the browser are ignored. Invoice numbers come from a Postgres sequence, which is safe with several tills selling at once.
 
-## Notes and ideas for next steps
-- The UI text is in English. Numbers, currency, dates and time zones follow the configured locale. For full translation, add `react-i18next` and wrap the strings.
-- One deployment serves one business. For multi-tenant SaaS, add a `tenant_id` column to every table plus a tenants table.
-- The logo is stored as a data URL in the database because Vercel functions have no persistent disk. For product photos at scale, use Vercel Blob or S3 and store the URL in `products.image_url`.
+---
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| "Cannot reach the server" on the sign-in page | `VITE_API_URL` is wrong, or the frontend wasn't redeployed after setting it (it's read at build time) |
+| CORS error in the browser console | `CORS_ORIGIN` must exactly match the frontend address, including `https://`; then redeploy the backend |
+| `/api/health` shows an error | Check `DATABASE_URL` and `DATABASE_SSL=true`, then redeploy |
+| Can't sign in | Run `db:setup` (demo) or `create-owner` (real shop) |
+| Email links open `localhost` | Set `APP_URL` on the backend |
+| Emails not arriving | **Email & SMS → Send test**; the message log there shows the exact error |
+| Logo missing in emails | Upload a PNG or JPG logo (SVG is converted automatically); set `API_URL` if needed |
+| Camera scanner doesn't start | The site must be on **https** (Vercel is) and the browser needs camera permission |
+| Receipt prints too wide or narrow | Set **Receipts & printing → Receipt paper** to match the printer; in the print window set margins to **None** |
+
+---
+
+<p align="center">
+  <img src="frontend/public/brand/tns-pos-icon.svg" alt="" width="40"><br>
+  <sub>© T&S POS · Built with React, Material UI, Node.js and PostgreSQL</sub>
+</p>
