@@ -1,0 +1,29 @@
+{
+  "name": "tns-pos-backend",
+  "version": "1.0.0",
+  "description": "T&S POS REST API (Express + PostgreSQL), deployable to Vercel",
+  "type": "module",
+  "main": "src/app.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "db:migrate": "node scripts/migrate.js",
+    "db:seed": "node scripts/seed.js",
+    "db:setup": "node scripts/migrate.js && node scripts/seed.js",
+    "db:reset": "node scripts/migrate.js && node scripts/seed.js --force",
+    "db:refresh-dates": "node scripts/shift-dates.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^5.1.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^10.6.1",
+    "pg": "^8.13.0"
+  }
+}

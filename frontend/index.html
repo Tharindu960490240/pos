@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" id="app-favicon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="description" content="T&amp;S POS: point of sale for any shop, anywhere." />
+    <meta name="apple-mobile-web-app-title" content="T&amp;S POS" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0F1F4B" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <title>T&amp;S POS</title>
+    <style>
+      /* Receipt printing: only the receipt is printed. Paper size comes from Settings → Receipts & printing. */
+      @media print {
+        body * { visibility: hidden !important; }
+        #receipt, #receipt * { visibility: visible !important; }
+        #receipt { position: absolute; left: 0; top: 0; padding: 0 !important; border-radius: 0 !important; }
+        #receipt[data-paper="80mm"] { width: 72mm !important; max-width: 72mm !important; }
+        #receipt[data-paper="58mm"] { width: 48mm !important; max-width: 48mm !important; font-size: 10px !important; }
+        #receipt[data-paper="A4"] { width: 100% !important; max-width: 180mm !important; font-size: 12pt !important; }
+        @page { margin: 3mm; }
+
+        /* Barcode labels */
+        #print-labels, #print-labels * { visibility: visible !important; }
+        #print-labels { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; gap: 0 !important; }
+        #print-labels .label { border: 0 !important; border-radius: 0 !important; break-inside: avoid; }
+        #print-labels[data-layout="a4"] { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; }
+        #print-labels[data-layout="a4"] .label { height: 36mm !important; }
+        #print-labels[data-layout="roll"] { display: block !important; }
+        #print-labels[data-layout="roll"] .label { width: 50mm !important; height: 30mm !important; page-break-after: always; break-after: page; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

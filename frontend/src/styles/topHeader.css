@@ -1,0 +1,276 @@
+/* ================= HEADER ================= */
+.header {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  max-width: 100vw;
+  height: 65px;
+
+  background: var(--header-bg);
+  color: var(--header-text);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border-color);
+  z-index: 1000;
+
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+/* ================= LEFT (LOGO) ================= */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.logo-img {
+  height: 42px;
+  width: auto;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+/* ================= RIGHT ================= */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  flex: 0 0 auto;
+}
+
+/* buttons */
+.header-right button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: none;
+
+  cursor: pointer;
+  background: var(--card-color);
+  color: var(--text-color);
+
+  transition: 0.2s ease;
+}
+
+.header-right button:hover {
+  background: var(--side-nav-hover-bg);
+}
+
+.header-right .primary {
+  background: var(--button-success-bg);
+  color: #ffffff;
+}
+
+/* ================= PROFILE ================= */
+.profile-section {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  position: relative;
+}
+
+.header-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-color);
+
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ================= THEME BUTTON ================= */
+.header-right .theme-icon-btn {
+  padding: 8px;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.header-right .theme-icon-btn:hover {
+  background: var(--side-nav-hover-bg);
+}
+
+.header-right .theme-icon-btn svg {
+  font-size: 22px;
+}
+
+/* ================= AVATAR ================= */
+.MuiAvatar-root.profile-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+  background: var(--brand-navy);
+  color: #ffffff;
+}
+
+/* ================= DROPDOWN USER INFO ================= */
+.dropdown-user {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-color);
+  cursor: default;
+}
+
+.dropdown-user strong {
+  display: block;
+  font-size: 14px;
+}
+
+.dropdown-user span {
+  font-size: 12px;
+  color: var(--muted-color);
+}
+
+/* ================= DROPDOWN ================= */
+.dropdown-menu {
+  position: absolute;
+  top: 60px;
+  right: 0;
+  width: 210px;
+
+  background: var(--dropdown-bg);
+  color: var(--dropdown-text);
+
+  border-radius: 12px;
+  box-shadow: 0 4px 12px var(--dropdown-box-shadow);
+
+  overflow: hidden;
+  animation: fadeIn 0.2s ease-in-out;
+  z-index: 2000;
+}
+
+.dropdown-item {
+  padding: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.dropdown-item:hover {
+  background: var(--dropdown-hover-bg);
+  color: var(--dropdown-hover-text);
+}
+
+/* ================= MOBILE MENU ICON ================= */
+.header-left .mobile-menu-icon {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.header-left .mobile-menu-icon:hover {
+  background: var(--side-nav-hover-bg);
+}
+
+/* ================= MOBILE ================= */
+@media (max-width: 800px) {
+  .header-center {
+    display: none;
+  }
+
+  .header {
+    padding: 0 16px;
+  }
+
+  .header-left .mobile-menu-icon {
+    display: flex;
+  }
+
+  .header-left {
+    margin-left: -8px;
+  }
+
+  .header-right button span {
+    display: none;
+  }
+
+  .header-name {
+    display: none;
+  }
+
+  .profile-section,
+  .hide-in-mobile {
+    display: none !important;
+  }
+
+  .header-right {
+    gap: 10px;
+  }
+}
+
+/* ================= ANIMATION ================= */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ================= BRAND (shop logo + name, replaces the AFC logo image) ================= */
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-width: 0;
+  border-radius: 10px;
+}
+.header-brand:focus-visible {
+  outline: 2px solid var(--link-color);
+  outline-offset: 3px;
+}
+.header-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+.header-brand-text strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--header-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
+.header-brand-text span {
+  font-size: 12px;
+  color: var(--muted-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
+@media (max-width: 800px) {
+  .header-brand-text span { display: none; }
+  .header-brand-text strong { max-width: 46vw; font-size: 15px; }
+}
+@media print {
+  .header, .sidenav { display: none !important; }
+}
