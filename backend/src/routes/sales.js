@@ -79,8 +79,8 @@ r.post('/:id/sms', async (req, res) => {
   if (to.replace(/\D/g, '').length < 7) throw badRequest('Enter a valid phone number, with country code (e.g. +61…)');
   const settings = await getSettings();
   const result = await sendSms({ to, message: receiptSms(settings, { sale, link: receiptLink(req, sale) }), kind: 'receipt', userId: req.user.id });
-  if (result.status === 'failed') throw badRequest(`SMS could not be sent: ${result.error}`);
-  res.json({ ...result, to });
+  if (result.status === 'failed') throw badRequest(`SMS to ${result.to} could not be sent: ${result.error}`);
+  res.json(result);
 });
 
 /**

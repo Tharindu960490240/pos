@@ -221,5 +221,3 @@ The server always reprices a sale from the database (prices, tax rates, stock) i
 - The UI text is in English. Numbers, currency, dates and time zones follow the configured locale. For full translation, add `react-i18next` and wrap the strings.
 - One deployment serves one business. For multi-tenant SaaS, add a `tenant_id` column to every table plus a tenants table.
 - The logo is stored as a data URL in the database because Vercel functions have no persistent disk. For product photos at scale, use Vercel Blob or S3 and store the URL in `products.image_url`.
-#   p o s  
- 

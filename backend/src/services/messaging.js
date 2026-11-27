@@ -17,6 +17,7 @@
  */
 import nodemailer from 'nodemailer';
 import { query } from '../db.js';
+import { toE164 } from '../utils/phone.js';
 
 let transport;
 export const emailConfigured = () => !!(process.env.SMTP_HOST && process.env.MAIL_FROM);
@@ -60,12 +61,16 @@ export async function sendEmail({ to, subject, html, text, kind, userId, replyTo
   }
 }
 
-/** Normalise to E.164-ish: keep leading +, strip spaces/dashes/brackets. */
-export const cleanPhone = (p) => String(p || '').trim().replace(/(?!^\+)[^\d]/g, '');
-
-/** Send an SMS. Returns { id, status, error? } – never throws. */
+/** Send an SMS. Returns { id, status, error?, to } – never throws.
+ *  Numbers typed the local way (0415 909 858) are converted to +61415909858 using the shop's country. */
 export async function sendSms({ to, message, kind, userId }) {
-  const phone = cleanPhone(to);
+  const { rows: [shop] } = await query('SELECT country FROM settings WHERE id = 1');
+  const phone = toE164(to, shop?.country || 'US');
+  const result = await sendSmsTo(phone, { message, kind, userId });
+  return { ...result, to: phone };
+}
+
+async function sendSmsTo(phone, { message, kind, userId }) {
   const provider = smsProvider();
   if (!provider) return log({ channel: 'sms', to: phone, kind, status: 'preview', body: message, userId });
   try {

@@ -137,8 +137,8 @@ function SendForm({ sale, channel, onDone }) {
   return (
     <Stack direction="row" spacing={1} sx={{ mt: 1.5 }}>
       <TextField autoFocus fullWidth size="small" value={to} onChange={(e) => setTo(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()}
-        type={channel === 'email' ? 'email' : 'tel'} placeholder={channel === 'email' ? 'customer@email.com' : '+61 4xx xxx xxx'}
-        label={channel === 'email' ? 'Customer email' : 'Mobile number (with country code)'}
+        type={channel === 'email' ? 'email' : 'tel'} placeholder={channel === 'email' ? 'customer@email.com' : 'e.g. 0415 909 858 or +61 415 909 858'}
+        label={channel === 'email' ? 'Customer email' : 'Mobile number'}
         slotProps={{ input: { startAdornment: <InputAdornment position="start">{channel === 'email' ? <EmailRounded fontSize="small" /> : <SmsRounded fontSize="small" />}</InputAdornment> } }} />
       <Button variant="contained" onClick={send} disabled={!to.trim()} startIcon={<SendRounded />}>Send</Button>
     </Stack>

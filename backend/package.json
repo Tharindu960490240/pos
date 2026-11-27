@@ -14,7 +14,8 @@
     "db:seed": "node scripts/seed.js",
     "db:setup": "node scripts/migrate.js && node scripts/seed.js",
     "db:reset": "node scripts/migrate.js && node scripts/seed.js --force",
-    "db:refresh-dates": "node scripts/shift-dates.js"
+    "db:refresh-dates": "node scripts/shift-dates.js",
+    "create-owner": "node scripts/create-owner.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

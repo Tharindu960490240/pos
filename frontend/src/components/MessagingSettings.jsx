@@ -32,7 +32,7 @@ export default function MessagingSettings() {
   const test = async (channel) => {
     try {
       const r = await loading.run(api.post('/settings/messaging/test', channel === 'sms' ? { channel, to: phone } : { channel }), 'Sending test');
-      enqueueSnackbar(r.status === 'sent' ? 'Test sent. Check your inbox / phone.' : r.status === 'preview'
+      enqueueSnackbar(r.status === 'sent' ? `Test sent${r.to && channel === 'sms' ? ` to ${r.to}` : ''}. Check your inbox / phone.` : r.status === 'preview'
         ? 'Not set up yet: the message was saved as a preview below.' : `Failed: ${r.error}`,
       { variant: r.status === 'sent' ? 'success' : r.status === 'preview' ? 'warning' : 'error' });
       load();
@@ -76,9 +76,9 @@ export default function MessagingSettings() {
               <SmsRounded color="primary" /><Typography variant="h6">SMS</Typography>
               <Chip size="small" color={data.sms.configured ? 'success' : 'warning'} label={data.sms.configured ? `Connected (${data.sms.provider})` : 'Not set up'} />
             </Stack>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Sends a short receipt text with a link to the full receipt.</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Sends a short receipt text with a link to the full receipt. Numbers can be typed the local way; they're converted to international format using the shop's country.</Typography>
             <Stack direction="row" spacing={1}>
-              <TextField size="small" label="Your mobile (+country code)" value={phone} onChange={(e) => setPhone(e.target.value)} sx={{ flex: 1 }} />
+              <TextField size="small" label="Your mobile number" placeholder="0415 909 858" value={phone} onChange={(e) => setPhone(e.target.value)} sx={{ flex: 1 }} />
               <Button variant="outlined" startIcon={<SendRounded />} disabled={!phone} onClick={() => test('sms')}>Test</Button>
             </Stack>
           </CardContent></Card>
