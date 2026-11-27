@@ -15,24 +15,24 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <title>T&amp;S POS</title>
     <style>
-      /* Receipt printing: only the receipt is printed. Paper size comes from Settings → Receipts & printing. */
+      /* Printing: only #print-root (a copy of the receipt / ticket / labels) is printed.
+         Everything else is removed from the printout, so no blank extra pages. Paper size is set by src/utils/print.js. */
+      #print-root { display: none; }
       @media print {
-        body * { visibility: hidden !important; }
-        #receipt, #receipt * { visibility: visible !important; }
-        #receipt { position: absolute; left: 0; top: 0; padding: 0 !important; border-radius: 0 !important; }
-        #receipt[data-paper="80mm"] { width: 72mm !important; max-width: 72mm !important; }
-        #receipt[data-paper="58mm"] { width: 48mm !important; max-width: 48mm !important; font-size: 10px !important; }
-        #receipt[data-paper="A4"] { width: 100% !important; max-width: 180mm !important; font-size: 12pt !important; }
-        @page { margin: 3mm; }
-
-        /* Barcode labels */
-        #print-labels, #print-labels * { visibility: visible !important; }
-        #print-labels { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; gap: 0 !important; }
-        #print-labels .label { border: 0 !important; border-radius: 0 !important; break-inside: avoid; }
-        #print-labels[data-layout="a4"] { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; }
-        #print-labels[data-layout="a4"] .label { height: 36mm !important; }
-        #print-labels[data-layout="roll"] { display: block !important; }
-        #print-labels[data-layout="roll"] .label { width: 50mm !important; height: 30mm !important; page-break-after: always; break-after: page; }
+        html.printing body > *:not(#print-root) { display: none !important; }
+        html.printing #print-root { display: block !important; background: #fff; }
+        html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; }
+        #print-root #receipt { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important;
+          border-radius: 0 !important; box-shadow: none !important; }
+        #print-root[data-paper="58mm"] #receipt { font-size: 10px !important; }
+        #print-root[data-paper="A4"] #receipt { font-size: 12pt !important; max-width: 180mm !important; }
+        #print-root #print-labels { gap: 0 !important; background: #fff !important; }
+        #print-root .label { border: 0 !important; border-radius: 0 !important; break-inside: avoid; }
+        #print-root[data-paper="labels-a4"] #print-labels { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; }
+        #print-root[data-paper="labels-a4"] .label { height: 34mm !important; }
+        #print-root[data-paper="labels-roll"] #print-labels { display: block !important; }
+        #print-root[data-paper="labels-roll"] .label { width: 50mm !important; height: 30mm !important; break-after: page; page-break-after: always; }
+        #print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       }
     </style>
   </head>

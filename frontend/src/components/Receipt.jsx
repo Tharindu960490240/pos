@@ -15,6 +15,7 @@ import { api } from '../api/client';
 import { useSnackbar } from './ui/CustomSnackbar';
 import { useLoading } from './ui/LoadingSpinner';
 import { FEATURES } from '../const/product';
+import { printElement } from '../utils/print';
 
 export const ORDER_TYPE_LABELS = { dine_in: 'Dine in', takeaway: 'Takeaway', delivery: 'Delivery' };
 const fmtQty = (q) => (Number.isInteger(Number(q)) ? String(Number(q)) : Number(q).toFixed(3).replace(/0+$/, ''));
@@ -117,9 +118,13 @@ export function Receipt({ sale, variant = 'customer', settingsOverride }) {
   );
 }
 
-/** Print the receipt (or kitchen ticket) currently on screen. */
+/** Print only the receipt (or kitchen ticket) currently on screen, on one page sized to fit. */
 export function printNow() {
-  setTimeout(() => window.print(), 80); // let React paint the right variant first
+  // let React paint the right variant first
+  setTimeout(() => {
+    const el = document.getElementById('receipt');
+    printElement(el, { paper: el?.dataset.paper || '80mm' });
+  }, 80);
 }
 
 function SendForm({ sale, channel, onDone }) {

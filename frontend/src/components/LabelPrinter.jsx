@@ -10,6 +10,7 @@ import PrintRounded from '@mui/icons-material/PrintRounded';
 import { api } from '../api/client';
 import { useFormat, useSettings } from '../context/SettingsContext';
 import { Barcode } from './Receipt';
+import { printElement } from '../utils/print';
 
 export function makeEan13() {
   const body = '2' + String(Math.floor(Math.random() * 1e11)).padStart(11, '0');
@@ -92,7 +93,7 @@ export default function LabelPrinter({ open, onClose, initial = [] }) {
       <DialogActions sx={{ px: 3, pb: 2 }}>
         <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>{labels.length} labels</Typography>
         <Button onClick={onClose}>Close</Button>
-        <Button variant="contained" startIcon={<PrintRounded />} disabled={!labels.length} onClick={() => window.print()}>Print labels</Button>
+        <Button variant="contained" startIcon={<PrintRounded />} disabled={!labels.length} onClick={() => printElement(document.getElementById('print-labels'), { paper: layout === 'roll' ? 'labels-roll' : 'labels-a4' })}>Print labels</Button>
       </DialogActions>
     </Dialog>
   );
