@@ -13,6 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import { useFormat } from '../context/SettingsContext';
 import { useSnackbar } from './ui/CustomSnackbar';
 import { useLoading } from './ui/LoadingSpinner';
+import { FEATURES } from '../const/product';
 
 const KIND_LABELS = { invite: 'Staff invite', reset: 'Password reset', password_changed: 'Password changed', receipt: 'Receipt', test: 'Test' };
 const STATUS = { sent: ['success', 'Sent'], failed: ['error', 'Failed'], preview: ['warning', 'Not sent (preview)'] };
@@ -74,18 +75,20 @@ export default function MessagingSettings() {
           <Card sx={{ height: '100%' }}><CardContent>
             <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1 }}>
               <SmsRounded color="primary" /><Typography variant="h6">SMS</Typography>
-              <Chip size="small" color={data.sms.configured ? 'success' : 'warning'} label={data.sms.configured ? `Connected (${data.sms.provider})` : 'Not set up'} />
+              {FEATURES.sms
+                ? <Chip size="small" color={data.sms.configured ? 'success' : 'warning'} label={data.sms.configured ? `Connected (${data.sms.provider})` : 'Not set up'} />
+                : <Chip size="small" label="Coming soon" />}
             </Stack>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Sends a short receipt text with a link to the full receipt. Numbers can be typed the local way; they're converted to international format using the shop's country.</Typography>
             <Stack direction="row" spacing={1}>
-              <TextField size="small" label="Your mobile number" placeholder="0415 909 858" value={phone} onChange={(e) => setPhone(e.target.value)} sx={{ flex: 1 }} />
-              <Button variant="outlined" startIcon={<SendRounded />} disabled={!phone} onClick={() => test('sms')}>Test</Button>
+              <TextField size="small" label="Your mobile number" placeholder="0415 909 858" value={phone} onChange={(e) => setPhone(e.target.value)} sx={{ flex: 1 }} disabled={!FEATURES.sms} />
+              <Button variant="outlined" startIcon={<SendRounded />} disabled={!FEATURES.sms || !phone} onClick={() => test('sms')}>Test</Button>
             </Stack>
           </CardContent></Card>
         </Grid>
       </Grid>
 
-      {(!data.email.configured || !data.sms.configured) && (
+      {(!data.email.configured || (FEATURES.sms && !data.sms.configured)) && (
         <Alert severity="info">
           <AlertTitle>How to connect</AlertTitle>
           These are set on the <b>backend</b> (Vercel → your API project → Settings → Environment Variables), then redeploy:
@@ -96,14 +99,14 @@ SMTP_USER=you@yourshop.com
 SMTP_PASS=your-app-password
 MAIL_FROM="Your Shop <you@yourshop.com>"
 APP_URL=https://your-pos.vercel.app     # links in emails open this site
-
+${FEATURES.sms ? `
 # SMS – Twilio …
 TWILIO_ACCOUNT_SID=ACxxxxxxxx
 TWILIO_AUTH_TOKEN=xxxxxxxx
 TWILIO_FROM=+15551234567
 # … or any local SMS gateway that accepts a JSON POST { to, message, from }
 SMS_WEBHOOK_URL=https://your-sms-gateway/send
-SMS_WEBHOOK_TOKEN=optional-bearer-token`}</Box>
+SMS_WEBHOOK_TOKEN=optional-bearer-token` : ''}`}</Box>
         </Alert>
       )}
 

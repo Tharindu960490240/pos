@@ -7,3 +7,9 @@ export const PRODUCT = {
   logo: '/brand/tns-pos-logo.svg',          // for light backgrounds
   logoWhite: '/brand/tns-pos-logo-white.svg', // for dark backgrounds
 };
+
+// Feature switches. SMS is frozen for now: buttons are shown greyed out with "Coming soon".
+// To turn it on later, set VITE_ENABLE_SMS=true in the frontend's Vercel environment variables and redeploy.
+export const FEATURES = {
+  sms: import.meta.env.VITE_ENABLE_SMS === 'true',
+};

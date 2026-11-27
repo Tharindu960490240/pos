@@ -14,6 +14,7 @@ import { METHOD_LABELS, STATUS_COLORS } from './common';
 import { api } from '../api/client';
 import { useSnackbar } from './ui/CustomSnackbar';
 import { useLoading } from './ui/LoadingSpinner';
+import { FEATURES } from '../const/product';
 
 export const ORDER_TYPE_LABELS = { dine_in: 'Dine in', takeaway: 'Takeaway', delivery: 'Delivery' };
 const fmtQty = (q) => (Number.isInteger(Number(q)) ? String(Number(q)) : Number(q).toFixed(3).replace(/0+$/, ''));
@@ -181,7 +182,13 @@ export function ReceiptDialog({ sale, onClose, actions, autoPrint }) {
             <Box sx={{ displayPrint: 'none', mt: 2 }}>
               <Stack direction="row" spacing={1} sx={{ justifyContent: 'center' }}>
                 <Button variant={sendVia === 'email' ? 'contained' : 'outlined'} startIcon={<EmailRounded />} onClick={() => setSendVia(sendVia === 'email' ? null : 'email')}>Email</Button>
-                <Button variant={sendVia === 'sms' ? 'contained' : 'outlined'} startIcon={<SmsRounded />} onClick={() => setSendVia(sendVia === 'sms' ? null : 'sms')}>SMS</Button>
+                {FEATURES.sms ? (
+                  <Button variant={sendVia === 'sms' ? 'contained' : 'outlined'} startIcon={<SmsRounded />} onClick={() => setSendVia(sendVia === 'sms' ? null : 'sms')}>SMS</Button>
+                ) : (
+                  <Tooltip title="SMS receipts are coming soon">
+                    <span><Button variant="outlined" startIcon={<SmsRounded />} disabled>SMS</Button></span>
+                  </Tooltip>
+                )}
                 {link && (
                   <Tooltip title="Copy the online receipt link">
                     <IconButton onClick={() => { navigator.clipboard?.writeText(link); enqueueSnackbar('Receipt link copied', { variant: 'success' }); }}
@@ -189,7 +196,7 @@ export function ReceiptDialog({ sale, onClose, actions, autoPrint }) {
                   </Tooltip>
                 )}
               </Stack>
-              {sendVia && <SendForm key={sendVia} sale={sale} channel={sendVia} onDone={() => setSendVia(null)} />}
+              {sendVia && (sendVia !== 'sms' || FEATURES.sms) && <SendForm key={sendVia} sale={sale} channel={sendVia} onDone={() => setSendVia(null)} />}
             </Box>
           </DialogContent>
           <DialogActions sx={{ px: 2, pb: 2, displayPrint: 'none', flexWrap: 'wrap', gap: 1 }}>
